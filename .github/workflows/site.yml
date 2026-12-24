@@ -1,0 +1,39 @@
+name: Site en prijzen
+on:
+  schedule: [{cron: '17 3 * * *'}]
+  push: {branches: [main]}
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency: {group: pages, cancel-in-progress: false}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash update.sh
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with: {path: site}
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: {pages: write, id-token: write}
+    environment: {name: github-pages, url: '${{ steps.d.outputs.page_url }}'}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
+  wakker:
+    # GitHub zet geplande taken stil na 60 dagen zonder wijziging; daarom maandelijks een kleine commit
+    if: github.event_name == 'schedule'
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          m=$(date +%Y-%m); [ "$(cat .maand 2>/dev/null)" = "$m" ] && exit 0
+          echo "$m" > .maand
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .maand; git commit -m "Maandelijkse controle $m"; git push
