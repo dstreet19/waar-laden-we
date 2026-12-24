@@ -38,6 +38,7 @@ input[type=range]{width:200px;height:44px;accent-color:var(--hot)}select{height:
 .row{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:4px 14px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:13px 0}
 .row b{font-size:21px;font-variant-numeric:tabular-nums}.row small{color:var(--mut);font-size:15px;display:block}.row em{font-style:normal;color:var(--mut);font-size:15px;white-space:nowrap}
 .bar{grid-column:2/4;height:6px;border-radius:3px;background:var(--hot)}
+.ses{border-bottom:1px solid var(--line);padding:14px 0}.ses small{display:block;color:var(--mut);font-size:15px}.ses form{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:10px}.ses label{font-size:15px;color:var(--mut)}.ses input{display:block;width:130px;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg)}.ses .ok{background:var(--sun);color:#0c2b2f;border:0;font-weight:600;min-height:48px}.ses .er{color:var(--go);width:100%}.here{background:none;border:2px solid #0c2b2f;color:#0c2b2f;cursor:pointer;margin-left:6px}#ops{margin:18px 0}
 section{padding:44px 0 0}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}
 .pass{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}.pass input{width:24px;height:24px;margin:2px 0;accent-color:var(--hot);flex:none}.pass small{display:block;color:var(--mut);font-size:15px}
 .safe{background:var(--map);color:#fff;margin-top:48px;padding:44px 0}.safe .two{align-items:start}
@@ -59,6 +60,7 @@ section{padding:44px 0 0}.two{display:grid;grid-template-columns:repeat(2,minmax
 <div id="res" aria-live="polite"><p>Prijzen laden…</p></div>
 <section class="two"><div><h2>Welke apps en passen gebruiken jullie?</h2><p style="margin:8px 0;color:var(--mut)">We rekenen alleen met wat aangevinkt is. Zonder app rekenen we de prijs met bankkaart.</p><div id="pass"></div></div>
 <div><h2 id="ph">Wat levert elke app op?</h2><p style="margin:8px 0;color:var(--mut)" id="pt"></p><div id="gain"></div></div></section>
+<section id="log"><h2>Wat betaalden we echt?</h2><p style="margin:8px 0;color:var(--mut)">Tik bij een paal op "Ik laad hier". Vul na het laden in wat je betaalde. Deze lijst blijft op deze telefoon.</p><p id="sum" style="font-size:21px" role="status"></p><div id="logs"></div><div id="ops"></div><button id="copy" hidden>Kopieer de lijst</button></section>
 </main>
 <div class="safe"><div class="w two"><div><h2>Staat er een QR-code op de paal?</h2><p style="margin:10px 0 14px">Oplichters kleven valse codes over echte. Controleer het adres hier vóór je betaalt.</p>
 <label for="url" class="lab" style="color:#cfe5e4">Webadres uit de QR-code</label><input type="text" id="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="bv. https://…">
