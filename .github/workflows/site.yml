@@ -12,6 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: bash update.sh
+      - run: sed -i "s/app\.js\"/app.js?v=${GITHUB_SHA::8}\"/" site/index.html  # nieuwe versie meteen zichtbaar
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with: {path: site}
