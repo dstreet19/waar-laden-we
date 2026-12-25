@@ -26,6 +26,7 @@ for p in glob.glob(os.path.join(src, '*.ndjson')):
         r = json.loads(line)
         if r.get('private'): private.add(r['evse_uid'])
 def nice(s): return ' '.join(w[:1].upper()+w[1:].lower() if (w.isupper() and len(w) > 3) else w for w in (s or '').split())
+post = {}
 sites, stats = {}, collections.Counter()
 for p in sorted(glob.glob(os.path.join(src, 'BE-*-locations.json'))):
     for l in load(p):
@@ -40,7 +41,8 @@ for p in sorted(glob.glob(os.path.join(src, 'BE-*-locations.json'))):
         name = l.get('name') or ''
         op, _, rest = name.partition(' · ')
         if not rest: op = 'EnergyVision' if l['id'].startswith('energyvision') else (name[:40] or 'Onbekende uitbater')
-        city = nice(l.get('city')); addr = nice(l.get('address'))
+        city = nice(l.get('city')); addr = nice(l.get('address') or rest)
+        if n and city: post.setdefault(pc, []).append((la, lo, city))
         for ev in l['evses']:
             if ev['uid'] in private: stats['prive'] += 1; continue
             for c in ev['connectors']:
@@ -59,9 +61,11 @@ num = lambda d, k: d.setdefault(k, len(d))
 rows = [[round(k[0]*1e4), round(k[1]*1e4), num(ops, k[2]), num(cities, k[3]), k[4][:60], k[5], k[6], num(ts, k[7]), n] for k, n in sorted(sites.items(), key=lambda x: x[0][:2])]
 n_ok = sum(sites.values())
 if n_ok < 40000: sys.exit(f'Te weinig laadpunten ({n_ok}); vorige gegevens blijven staan')
-d = dict(gen=gen, ops=list(ops), cities=list(cities), t=[list(t) for t in ts], s=rows)
+mid = lambda a: sorted(a)[len(a) // 2]
+pcs = [[pc, collections.Counter(x[2] for x in v).most_common(1)[0][0], round(mid([x[0] for x in v]), 4), round(mid([x[1] for x in v]), 4)] for pc, v in sorted(post.items())]
+d = dict(pc=pcs, gen=gen, ops=list(ops), cities=list(cities), t=[list(t) for t in ts], s=rows)
 with open(out, 'w', encoding='utf-8') as f:
-    f.write('{"gen":%s,"ops":%s,"cities":%s,"t":%s,"s":[\n' % tuple(json.dumps(d[k], ensure_ascii=False, separators=(',', ':')) for k in ('gen', 'ops', 'cities', 't')))
+    f.write('{"pc":%s,"gen":%s,"ops":%s,"cities":%s,"t":%s,"s":[\n' % tuple(json.dumps(d[k], ensure_ascii=False, separators=(',', ':')) for k in ('pc', 'gen', 'ops', 'cities', 't')))
     f.write(',\n'.join(json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in rows)); f.write('\n]}')
 print(dict(stats), len(rows), 'rijen', os.path.getsize(out)//1024, 'KB')
 c = collections.Counter()
